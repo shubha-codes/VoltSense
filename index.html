@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoltSense | Smart Energy Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  background:#0b1117;color:#e8eef3;min-height:100vh;
+}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:225px;background:#101922;border-right:1px solid #26323c;
+  padding:28px 18px;flex-shrink:0;
+}
+.logo{font-size:23px;font-weight:800;color:#65e6a5;margin-bottom:8px}
+.logo span{color:#f2f6f8}
+.tagline{font-size:11px;color:#82919e;margin-bottom:40px}
+.nav-label{font-size:10px;color:#71818e;letter-spacing:2px;margin:25px 10px 12px}
+.nav-item{
+  padding:12px;border-radius:9px;color:#a8b5bf;font-size:13px;
+  margin:5px 0;background:#17232d;
+}
+.nav-item.active{background:#173a30;color:#74efad}
+.side-note{font-size:11px;color:#7f8d98;line-height:1.7;margin-top:35px}
+main{flex:1;padding:30px;max-width:1500px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+h1{font-size:26px;letter-spacing:-.5px}
+.subtitle{font-size:12px;color:#84939f;margin-top:7px}
+.status{font-size:12px;color:#71e9a6;background:#153529;padding:9px 13px;border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}
+.card{
+  background:#121d26;border:1px solid #26343e;border-radius:13px;
+  padding:19px;min-width:0;
+}
+.metric-label{font-size:12px;color:#9baab5}
+.metric-value{font-size:29px;font-weight:750;margin:13px 0 5px}
+.metric-unit{font-size:13px;color:#9baab5;font-weight:400}
+.metric-foot{font-size:11px;color:#6ee6a2}
+.section-title{font-size:15px;font-weight:650;margin-bottom:17px}
+.content-grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-bottom:18px}
+.chart-wrap{height:270px;position:relative}
+.small-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.small-box{background:#17242e;border-radius:10px;padding:15px}
+.small-box span{font-size:11px;color:#91a0ab}
+.small-box strong{display:block;font-size:21px;margin-top:8px}
+.insight{
+  background:#17242e;border:1px solid #2b3c46;border-radius:10px;
+  padding:13px;margin:10px 0;font-size:12px;line-height:1.6;color:#c4d0d8;
+}
+.insight strong{color:#76e9a9}
+.alert{border-left:3px solid #f0b85b}
+.good{border-left:3px solid #64e6a1}
+.controls{display:flex;gap:9px;flex-wrap:wrap}
+button{
+  border:0;border-radius:8px;padding:10px 15px;font-weight:650;
+  font-size:12px;cursor:pointer;background:#65e6a5;color:#0b1711;
+}
+button.secondary{background:#26343e;color:#e7eef2}
+button:hover{filter:brightness(1.12)}
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.score-row{display:flex;align-items:center;gap:18px}
+.score{
+  width:86px;height:86px;border-radius:50%;display:grid;place-items:center;
+  border:7px solid #65e6a5;font-size:23px;font-weight:800;flex-shrink:0;
+}
+.score-info{font-size:12px;color:#9cabb5;line-height:1.7}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #26343e}
+th{color:#8e9da8;font-weight:500}
+td{color:#dce5ea}
+.pill{padding:4px 8px;border-radius:12px;font-size:10px}
+.normal{background:#173b2d;color:#78e8a8}
+.warning{background:#47371d;color:#ffd27d}
+.footer{font-size:11px;color:#71818e;text-align:center;margin:25px 0 5px;line-height:1.7}
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+ .sidebar{display:none}
+ main{padding:18px}
+ .topbar{align-items:flex-start;flex-direction:column}
+ .bottom-grid{grid-template-columns:1fr}
+ .metric-value{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">⚡ Volt<span>Sense</span></div>
+  <div class="tagline">SMART ENERGY INTELLIGENCE</div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <div class="nav-item active">▦ Dashboard</div>
+  <div class="nav-item">◷ Live Monitoring</div>
+  <div class="nav-item">⌁ Analytics</div>
+  <div class="nav-item">⚑ Smart Alerts</div>
+
+  <div class="nav-label">PROJECT</div>
+  <div class="nav-item">▤ Energy Reports</div>
+  <div class="nav-item">⚙ System Settings</div>
+
+  <div class="side-note">
+    VOLTSENSE v2.0<br>
+    ECE PORTFOLIO PROJECT<br><br>
+    Monitoring simulated electrical readings in real time.
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1>Energy Overview</h1>
+      <p class="subtitle">Real-time electrical monitoring and intelligent usage analysis</p>
+    </div>
+    <div class="status" id="systemStatus">● SYSTEM RUNNING</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">Voltage</div>
+      <div class="metric-value"><span id="voltage">230.0</span><span class="metric-unit"> V</span></div>
+      <div class="metric-foot">Electrical potential</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Current</div>
+      <div class="metric-value"><span id="current">2.40</span><span class="metric-unit"> A</span></div>
+      <div class="metric-foot">Current consumption</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Power</div>
+      <div class="metric-value"><span id="power">552</span><span class="metric-unit"> W</span></div>
+      <div class="metric-foot">Instantaneous power</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Energy Consumed</div>
+      <div class="metric-value"><span id="energy">0.000</span><span class="metric-unit"> kWh</span></div>
+      <div class="metric-foot">Session energy estimate</div>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <section class="card">
+      <div class="section-title">Live Power Consumption</div>
+      <div class="chart-wrap"><canvas id="powerChart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Performance Summary</div>
+      <div class="small-grid">
+        <div class="small-box"><span>Average Power</span><strong id="avgPower">0 W</strong></div>
+        <div class="small-box"><span>Peak Power</span><strong id="maxPower">0 W</strong></div>
+        <div class="small-box"><span>Minimum Power</span><strong id="minPower">0 W</strong></div>
+        <div class="small-box"><span>Estimated Cost</span><strong id="cost">₹0.00</strong></div>
+      </div>
+      <div class="section-title" style="margin-top:22px">Monitoring Controls</div>
+      <div class="controls">
+        <button id="startBtn">Start</button>
+        <button class="secondary" id="pauseBtn">Pause</button>
+        <button class="secondary" id="resetBtn">Reset</button>
+        <button class="secondary" id="exportBtn">Export CSV</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom-grid">
+    <section class="card">
+      <div class="section-title">Smart Energy Analysis</div>
+      <div class="score-row">
+        <div class="score" id="score">--</div>
+        <div class="score-info">
+          <strong style="color:#e8eef3">Efficiency indicator</strong><br>
+          A simple score based on the simulated average power level. It is an illustrative indicator, not a certified efficiency measurement.
+        </div>
+      </div>
+      <div id="suggestions" style="margin-top:15px">
+        <div class="insight good">Waiting for enough readings to generate energy insights.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">System Alerts</div>
+      <div id="alerts">
+        <div class="insight good">System initialized. Monitoring is ready.</div>
+      </div>
+      <div class="section-title" style="margin-top:20px">Recent Readings</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Power</th><th>Status</th></tr></thead>
+          <tbody id="history">
+            <tr><td colspan="3">Waiting for readings...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    VOLTSENSE · SMART ENERGY MONITORING SYSTEM<br>
+    Portfolio demonstration using simulated sensor data · Not connected to physical electrical equipment
+  </div>
+</main>
+</div>
+
+<script>
+const COST_PER_UNIT = 8;
+const INTERVAL_SECONDS = 3;
+const POWER_LIMIT = 850;
+
+let readings = [];
+let energyKWh = 0;
+let running = true;
+let timer = null;
+let previousPower = null;
+
+const $ = id => document.getElementById(id);
+
+const chart = new Chart($("powerChart"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [{
+      label: "Power (W)",
+      data: [],
+      borderColor: "#65e6a5",
+      backgroundColor: "rgba(101,230,165,0.10)",
+      fill: true,
+      tension: 0.35,
+      pointRadius: 2,
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { labels: { color: "#a9b8c2" } }
+    },
+    scales: {
+      x: { ticks: { color: "#82919e", maxTicksLimit: 8 }, grid: { color: "#23313b" } },
+      y: { beginAtZero: true, ticks: { color: "#82919e" }, grid: { color: "#23313b" } }
+    }
+  }
+});
+
+function randomReading() {
+  // Simulated voltage and current values.
+  const voltage = 228 + Math.random() * 5;
+  let current = 1.5 + Math.random() * 2.3;
+
+  // Occasionally simulate a higher load to demonstrate alert detection.
+  if (Math.random() < 0.10) current += 1.8;
+
+  return {
+    voltage,
+    current,
+    power: voltage * current
+  };
+}
+
+function addAlert(message, type = "good") {
+  const alerts = $("alerts");
+  const item = document.createElement("div");
+  item.className = "insight " + type;
+  item.textContent = new Date().toLocaleTimeString() + " — " + message;
+  alerts.prepend(item);
+
+  while (alerts.children.length > 5) {
+    alerts.removeChild(alerts.lastChild);
+  }
+}
+
+function updateAnalytics() {
+  const powers = readings.map(r => r.power);
+  if (!powers.length) return;
+
+  const average = powers.reduce((a, b) => a + b, 0) / powers.length;
+  const maximum = Math.max(...powers);
+  const minimum = Math.min(...powers);
+
+  $("avgPower").textContent = average.toFixed(0) + " W";
+  $("maxPower").textContent = maximum.toFixed(0) + " W";
+  $("minPower").textContent = minimum.toFixed(0) + " W";
+  $("cost").textContent = "₹" + (energyKWh * COST_PER_UNIT).toFixed(4);
+
+  // Illustrative score: lower average simulated load gives a higher score.
+  const score = Math.max(0, Math.min(100, Math.round(100 - average / 12)));
+  $("score").textContent = score;
+
+  const suggestions = $("suggestions");
+  suggestions.innerHTML = "";
+
+  const addSuggestion = (heading, message, type = "good") => {
+    const div = document.createElement("div");
+    div.className = "insight " + type;
+    const strong = document.createElement("strong");
+    strong.textContent = heading + " ";
+    div.append(strong, document.createTextNode(message));
+    suggestions.appendChild(div);
+  };
+
+  if (average > 700) {
+    addSuggestion("High average load:", "Review which connected devices may be contributing to the demand.", "alert");
+  } else {
+    addSuggestion("Usage observation:", "The average simulated power is currently below 700 W.");
+  }
+
+  if (maximum > POWER_LIMIT) {
+    addSuggestion("Peak detected:", "A reading crossed the 850 W demonstration threshold. Check the simulated load.", "alert");
+  } else {
+    addSuggestion("Peak power:", "No reading has crossed the demonstration threshold so far.");
+  }
+
+  if (score >= 60) {
+    addSuggestion("Efficiency indicator:", "The illustrative score is in a favourable range.");
+  } else {
+    addSuggestion("Efficiency indicator:", "The illustrative score is lower. Review the usage pattern.");
+  }
+}
+
+function updateReadings() {
+  const data = randomReading();
+  const now = new Date();
+  const time = now.toLocaleTimeString();
+
+  const item = {
+    time,
+    voltage: data.voltage,
+    current: data.current,
+    power: data.power
+  };
+
+  readings.push(item);
+
+  // Integrate power over the three-second sampling interval.
+  energyKWh += (data.power * INTERVAL_SECONDS) / 3600000;
+
+  $("voltage").textContent = data.voltage.toFixed(1);
+  $("current").textContent = data.current.toFixed(2);
+  $("power").textContent = data.power.toFixed(0);
+  $("energy").textContent = energyKWh.toFixed(5);
+
+  chart.data.labels.push(time);
+  chart.data.datasets[0].data.push(data.power);
+
+  // Keep the graph readable by showing the latest 25 samples.
+  if (chart.data.labels.length > 25) {
+    chart.data.labels.shift();
+    chart.data.datasets[0].data.shift();
+  }
+  chart.update();
+
+  if (data.power > POWER_LIMIT) {
+    addAlert("High power usage detected: " + data.power.toFixed(0) + " W.", "alert");
+  } else if (previousPower !== null &&
+             data.power > previousPower * 1.35) {
+    addAlert("Power increased sharply compared with the previous reading.", "alert");
+  }
+
+  previousPower = data.power;
+  updateAnalytics();
+  updateHistory();
+}
+
+function updateHistory() {
+  const body = $("history");
+  body.innerHTML = "";
+
+  readings.slice(-5).reverse().forEach(r => {
+    const row = document.createElement("tr");
+    const status = r.power > POWER_LIMIT ? "High load" : "Normal";
+    const statusClass = r.power > POWER_LIMIT ? "warning" : "normal";
+
+    row.innerHTML =
+      `<td>${r.time}</td>
+       <td>${r.power.toFixed(0)} W</td>
+       <td><span class="pill ${statusClass}">${status}</span></td>`;
+    body.appendChild(row);
+  });
+}
+
+function startMonitoring() {
+  if (running && timer !== null) return;
+  running = true;
+  $("systemStatus").textContent = "● SYSTEM RUNNING";
+  $("systemStatus").style.color = "#71e9a6";
+  updateReadings();
+  timer = setInterval(updateReadings, INTERVAL_SECONDS * 1000);
+}
+
+function pauseMonitoring() {
+  running = false;
+  clearInterval(timer);
+  timer = null;
+  $("systemStatus").textContent = "● MONITORING PAUSED";
+  $("systemStatus").style.color = "#ffd27d";
+}
+
+function resetMonitoring() {
+  pauseMonitoring();
+  readings = [];
+  energyKWh = 0;
+  previousPower = null;
+
+  $("voltage").textContent = "0.0";
+  $("current").textContent = "0.00";
+  $("power").textContent = "0";
+  $("energy").textContent = "0.00000";
+  $("avgPower").textContent = "0 W";
+  $("maxPower").textContent = "0 W";
+  $("minPower").textContent = "0 W";
+  $("cost").textContent = "₹0.00";
+  $("score").textContent = "--";
+
+  chart.data.labels = [];
+  chart.data.datasets[0].data = [];
+  chart.update();
+
+  $("history").innerHTML = '<tr><td colspan="3">Waiting for readings...</td></tr>';
+  $("alerts").innerHTML = '<div class="insight good">Monitoring data has been reset.</div>';
+  $("suggestions").innerHTML = '<div class="insight good">Waiting for new readings.</div>';
+}
+
+function exportCSV() {
+  if (!readings.length) {
+    alert("No readings available. Start monitoring first.");
+    return;
+  }
+
+  const rows = [
+    ["Time", "Voltage (V)", "Current (A)", "Power (W)"],
+    ...readings.map(r => [
+      r.time,
+      r.voltage.toFixed(2),
+      r.current.toFixed(2),
+      r.power.toFixed(2)
+    ])
+  ];
+
+  const csv = rows.map(row =>
+    row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")
+  ).join("\n");
+
+  const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "VoltSense_Energy_Report.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$("startBtn").addEventListener("click", startMonitoring);
+$("pauseBtn").addEventListener("click", pauseMonitoring);
+$("resetBtn").addEventListener("click", resetMonitoring);
+$("exportBtn").addEventListener("click", exportCSV);
+
+updateReadings();
+timer = setInterval(updateReadings, INTERVAL_SECONDS * 1000);
+</script>
+</body>
+</html>
+ssss
